@@ -114,6 +114,11 @@ test('with no web fonts (offline, or a wider fallback font) everything still fit
     const { ctx, page, errors } = await open(w, h, { noFonts: true, mode });
     assert.ok(await page.evaluate(() => ![...document.fonts].some(f => f.status === 'loaded')), 'the web fonts are really blocked');
     await check(page, w, h, `${w}x${h} ${mode} no web fonts`);
+    // Linux CI's fallback is wider than Windows': a deliberately wide font must still fit the whole game screen
+    const wide = await page.addStyleTag({ content: '*{font-family:Verdana,"DejaVu Sans",sans-serif !important;letter-spacing:.06em}' });
+    await page.waitForTimeout(100);
+    await check(page, w, h, `${w}x${h} ${mode} wide font`);
+    await wide.evaluate(e => e.remove());
     await page.keyboard.press('Escape');
     const t = await rect(page, '#title .panel');
     assert.ok(t.y >= 0 && t.b <= h + 0.5, `${w}x${h} ${mode}: the title fits on screen`);
