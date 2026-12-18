@@ -7,7 +7,7 @@ The classic drop-the-disc, four-in-a-row game for two: take turns dropping discs
 **[Play Bonnect 4 in your browser](https://severalherr.github.io/bonnect-4/)**
 
 <p>
-  <img src="docs/desktop.jpg" width="848" alt="A two-player game of Bonnect 4 a few drops in: coral and gold discs stacked in the middle columns of the seven-by-six board, with the next player's name and disc shown above it">
+  <img src="docs/desktop.jpg" width="848" alt="A two-player game of Bonnect 4 a few drops in: coral and gold discs stacked in the middle columns of the seven-by-six board, the two players' names and wins beside its top corners, and the BONNECT 4 and Game box above it">
 </p>
 
 ## Play
@@ -18,7 +18,7 @@ The board is 7 columns wide and 6 rows tall, and starts empty.
 - **Four in a row** of your colour, across, up and down, or on either diagonal, wins at once.
 - **A full board** with no four is a draw.
 
-Tap or click a column to drop. On a phone you can also touch the board and slide across the columns to aim, then let go to drop.
+Tap or click a column to drop. On a phone you can also touch the board and slide across the columns to aim, then let go to drop. Between turns your disc waits above the board on your side, under your name, and the player waiting steps back, so it's clear whose go it is.
 
 ### Who you play
 
@@ -42,10 +42,12 @@ The board shows only what you'd see on a real one: the discs, whose turn it is, 
 - **First-time tips:** your first drop, first undo and first win each get a short note. **Reset tips** in Options shows them again.
 - **How to play** (from the title screen and Options) gives the real rules and the game's other name, Four in a Row.
 - **Rematch** starts the next game straight away with the other player going first.
+- The box at the top shows the mode and which **Game** of the match you're on (wins and draws both count); each player's wins sit by their name.
+- On the title screen, tap a player's disc to change its colour.
 
-**Keyboard:** **1** to **7** or the arrow keys to pick a column, Space or Enter to drop, **U** to undo, **N** for a new game, **Esc** for the menu.
+**Keyboard:** **1** to **7** or the arrow keys to pick a column, Space or Enter to drop, **U** to undo, **N** for a new game, **O** for Options, **?** for How to play, **Esc** for the menu.
 
-**Options** has volume sliders for the music and the sounds and a **Full screen** button in a browser tab. Names, colours, the mode and Bonnie's level are remembered between visits. Your game is saved as you play and continues when you come back.
+**Options** has volume sliders for the music and the sounds, **How to play**, **Reset tips**, **Reset score** (for the two players in this game) and a **Full screen** button in a browser tab. Names, colours, the mode and Bonnie's level are remembered between visits. Your game is saved as you play and continues when you come back.
 
 To install it as an app, open the link and:
 
@@ -73,4 +75,4 @@ To make a release, bump `version` in `package.json` and push to `main` (or push 
 
 ## Credits
 
-Bonnect 4 plays like Connect 4 (Hasbro), the classic game also known as Four in a Row; the rules follow Hasbro's. It is not made by or connected with Hasbro. The board and discs are drawn in code for this game. The fonts are [Jersey 10](https://fonts.google.com/specimen/Jersey+10) and [Silkscreen](https://fonts.google.com/specimen/Silkscreen) from Google Fonts, under the [SIL Open Font License](https://openfontlicense.org). All sound effects are by Kenney ([kenney.nl](https://kenney.nl/assets)), released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). They're trimmed, saved as mono MP3 and embedded in `index.html` by `scripts/sounds.mjs`. The music is synthesized in the browser.
+Bonnect 4 plays like Connect 4 (Hasbro), the classic game also known as Four in a Row; the rules follow Hasbro's. It is not made by or connected with Hasbro. The board and discs are drawn in code for this game. The fonts are [Jersey 10](https://fonts.google.com/specimen/Jersey+10) and [Silkscreen](https://fonts.google.com/specimen/Silkscreen) from Google Fonts, under the [SIL Open Font License](https://openfontlicense.org). All sound effects are by Kenney ([kenney.nl](https://kenney.nl/assets)), from the packs Casino Audio, Interface Sounds, Digital Audio, Music Jingles (Retro) and New Platformer Pack, all released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). They're trimmed, saved as mono MP3 and embedded in `index.html` by `scripts/sounds.mjs`. The music is synthesized in the browser.
