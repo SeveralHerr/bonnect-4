@@ -75,6 +75,7 @@ test('real clicks: four up a column wins, the four glow, the score counts and Re
   assert.equal(s.winner, 0);
   assert.equal(await page.locator('#rings .ring').count(), 4, 'the winning four are ringed');
   assert.equal(await page.locator('#discs .disc.win').count(), 4);
+  assert.ok(await page.locator('#discs .disc.win').first().evaluate(e => e.getAnimations().some(a => !a.animationName)), 'the winning four hop');
   assert.match(await text(page, '#say'), /Ana wins!/);
   assert.equal(await text(page, '#pl0 .sc b'), '1');
   assert.equal(await text(page, '#pl0 .sc'), '1 win');
@@ -392,6 +393,7 @@ test('on a phone the disc in hand rests above its player\'s corner, and the wait
   await idle(page);
   await page.waitForTimeout(150);
   assert.equal(await ghostCol(), 6, 'then player 2\'s on the right');
+  assert.ok(await page.locator('#pl1 .nm').evaluate(e => e.classList.contains('bump')), 'the name hops when the turn passes');
   assert.ok(await page.locator('#pl0').evaluate(e => e.classList.contains('wait')));
   assert.deepEqual(errors, []);
   await ctx.close();

@@ -477,6 +477,9 @@ function ghostAt(){
   const g=$('ghost'),col=botAim>=0?botAim:aim??(kbdAim?kcol:hover>=0?hover:rest);
   const on=(canPlay()||botAim>=0)&&col>=0;
   g.classList.toggle('rest',on&&col===rest);
+  const who=on&&col===rest?S.turn:-1;
+  if(who>=0&&who!==restWho&&!instant&&!reduce)g.firstChild.animate([{transform:`translateY(${-geo.c*.7}px)`,opacity:0},{transform:'translateY(2px) scale(1.1,.9)',opacity:1,offset:.7},{transform:'none'}],{duration:280,easing:'ease-out'});
+  restWho=who;
   g.classList.toggle('on',on);
   if(!S||!G)return;
   paint(g.firstChild,G.colors[S.turn]);
@@ -484,7 +487,7 @@ function ghostAt(){
   [...$('hit').children].forEach((e,i)=>e.classList.toggle('hl',on&&i===col&&col!==rest));
   $('hit').classList.toggle('off',!canPlay());
 }
-let kbdAim=false,lastTick=-1,botAim=-1;const touch=matchMedia('(pointer:coarse)').matches;
+let kbdAim=false,lastTick=-1,botAim=-1,restWho=-1;const touch=matchMedia('(pointer:coarse)').matches;
 function aimAt(col){if(col===lastTick)return;lastTick=col;if(col>=0&&canPlay())sfx.tick()}
 function colFromX(clientX){const r=$('board').getBoundingClientRect(),x=clientX-r.left-PAD*geo.c;return Math.max(0,Math.min(COLS-1,Math.floor(x/geo.c)))}
 
@@ -496,7 +499,9 @@ function hud(){
     paint(el.querySelector('.mk'),G.colors[p]);
     const b=el.querySelector('.sc b'),v=String(wins(p));if(b.textContent!==v){b.textContent=v;if(!instant)bump(b)}
     el.querySelector('.sc').lastChild.textContent=wins(p)===1?' win':' wins';
-    el.classList.toggle('on',live()&&S.turn===p);
+    const on=live()&&S.turn===p;
+    if(on&&!el.classList.contains('on')&&!instant&&S.moves.length)bump(el.querySelector('.nm')); // the turn passes: the name hops
+    el.classList.toggle('on',on);
     el.classList.toggle('wait',live()&&S.turn!==p); // whose turn it is, at a glance: the other one steps back
     el.classList.toggle('won',!!S&&S.winner===p);
     el.classList.toggle('lost',!!S&&S.winner===1-p);
@@ -614,6 +619,8 @@ const EV={
     const sb=$('pl'+e.player).querySelector('.sc b').getBoundingClientRect();popAt(sb.x+sb.width/2,sb.y,'+1','plus');sfx.win();buzz([30,60,30,60,80]);
     const pal=[col.c,col.l,col.d,'#fff','#ffd36b'];
     for(const[c,r]of e.line){const d=discAt(c,r);if(d){const q=d.getBoundingClientRect();burst(q.x+q.width/2,q.y+q.height/2,10,[col.l,'#fff','#ffd36b'],'spark')}}
+    // the winning discs hop in a wave, twice, in the order they line up
+    if(!reduce)[...e.line].sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(([c,r],i)=>{const d=discAt(c,r);if(d)d.animate([{transform:'none'},{transform:`translateY(${-geo.c*.2}px) scale(.94,1.08)`,offset:.4},{transform:'scale(1.08,.92)',offset:.75},{transform:'none'}],{duration:420,delay:250+i*90,iterations:2,easing:'ease-out'})});
     for(let k=0;k<6;k++)setTimeout(()=>burst(br.x+Math.random()*br.width,br.y-10,36,pal),k*170);
     tip('win');
   },
