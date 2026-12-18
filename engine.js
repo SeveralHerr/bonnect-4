@@ -85,7 +85,7 @@ function act(state, action) {
     st.turn = moverOf(st, st.moves.length);
     return { state: st, events: ev };
   }
-  const col = action.col;
+  const col = action.col === 0 ? 0 : action.col; // -0 is column 0 (and saved as 0)
   if (!Number.isInteger(col) || col < 0 || col >= COLS) illegal('no such column');
   if (st.cols[col].length >= ROWS) illegal('that column is full');
   const player = st.turn, row = st.cols[col].length;
@@ -174,7 +174,12 @@ function hardCol(st, rnd) {
     h[c]--; g[c * ROWS + h[c]] = 0;
     if (v > best) { best = v; ties = [c]; } else if (v === best) ties.push(c);
   }
-  return pick(ties, rnd);
+  // Ties: block the opponent's open four first, so a lost position still looks like a fight. Scores
+  // already prefer the longest-surviving move (a later loss scores higher). When every tie loses,
+  // play centre-first instead of at random; otherwise the seeded tie-break keeps Bonnie varied.
+  const blocks = ties.filter(c => wins(g, h, c, 3 - me));
+  if (blocks.length) ties = blocks;
+  return best <= -WIN ? ties[0] : pick(ties, rnd);
 }
 const WEIGHTS = [1, 2, 3, 4, 3, 2, 1];
 function mediumCol(st, options, rnd) {

@@ -263,3 +263,18 @@ test('Hard: wins now, blocks, finds a forced win in two, stops yours', () => {
   const ties = new Set(Array.from({ length: 40 }, (_, s) => B.botAction(at(forced, 'hard'), B.seeded(s)).col));
   assert.deepEqual([...ties].sort(), [1, 4], 'seeded tie-break between equal moves');
 });
+
+test('Hard in a lost position: blocks the open four, else delays the loss', () => {
+  // every move loses at once (blocking at 2 fills the cell under the next four), so block anyway
+  const lost = at([0, 4, 3, 0, 5, 6, 5, 2, 6, 1, 0, 1, 6, 3, 1, 0, 4, 6, 6, 1, 4, 6], 'hard');
+  for (let s = 0; s < 20; s++) assert.equal(B.botAction(lost, B.seeded(s)).col, 2, `seed ${s}`);
+  // a loss is forced, but 4 loses at once while 0 and 6 hold on longer
+  const slow = at([4, 0, 3, 6, 6, 2, 3, 4, 3, 3, 3, 3, 1, 2, 1, 1, 2, 1, 2, 5, 2, 2, 0, 4, 5, 5, 1, 1, 5, 5, 5], 'hard');
+  for (let s = 0; s < 20; s++) assert.notEqual(B.botAction(slow, B.seeded(s)).col, 4, `seed ${s}`);
+});
+
+test('column -0 is column 0', () => {
+  const r = B.act(B.newGame(), drop(-0));
+  assert.ok(Object.is(r.state.moves[0], 0) && Object.is(r.events[0].col, 0));
+  assert.deepEqual(r, B.act(B.newGame(), drop(0)));
+});
