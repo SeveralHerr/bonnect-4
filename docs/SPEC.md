@@ -103,6 +103,28 @@ re-drop gives the same state, determinism (same seed + actions = same state). St
 Easy >= 95 %, Medium beats Easy >= 75 %, Hard scores >= 60 % vs Medium (draw = half). Hard move
 <= 60 ms median in Node (phone headroom).
 
+## As built (engine lane, ceeac22)
+
+- `line` lists the dropped disc first, then every cell of each 4+ run through it, each once.
+- After a win/draw `turn` stays `first ^ moves.length%2`. `bot` and `level` are stored in duo mode too.
+- Bot-mode undo takes back the human's last drop plus the bot replies after it; Bonnie's opening drop
+  is never taken back alone (`canUndo` false until the human has dropped).
+- validState replays `moves` with the same options and needs an exact match (24 tampered saves tested).
+- Hard: negamax alpha-beta depth 7, flat Int8Array board, window-of-four heuristic; median 5.9 ms,
+  max ~60 ms in Node. Strength (200 games/pairing): Hard vs Easy 100 %, Medium vs Easy 97.5 %, Hard vs
+  Medium 99.3 %. Hard is near-unbeatable for kids; Easy and Medium are the kid levels.
+
+Follow-up d3044e6: Hard prefers a blocking column on ties, centre-first when every move loses;
+`act` stores column -0 as 0.
+
+## As built (UI lane, 8f115a5 + f6c3962)
+
+- Save key `bonnect-4-v1` = `{S, G, prefs, seen}` (`G` = this game's names + colours); match score in
+  `bonnect-4-score`, keyed per mode + name pair. Test hook `window.__bonnect`.
+- Sounds: Kenney Casino Audio, New Platformer Pack, Interface Sounds, Music Jingles (Retro), Digital
+  Audio (all CC0), re-embedded by `npm run sounds`. Music: sibling synth style in E minor.
+- Columns are 40 px (not 44) on 320 px portrait and 667x375 landscape; 44+ at 360 px and up.
+
 ## Teaching and feel (Impress the User)
 
 - First-time tips (short, one at a time): first drop, first undo, first win.
