@@ -379,3 +379,20 @@ test('the colour discs on the title wiggle until the first tap, and carry a cycl
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('on a phone the disc in hand rests above its player\'s corner, and the waiting player steps back', async () => {
+  const { ctx, page, errors } = await open({ width: 390, height: 844, mobile: true });
+  await page.click('#playBtn');
+  await idle(page);
+  const ghostCol = () => page.evaluate(() => { const g = document.querySelector('#ghost'), cs = [...document.querySelectorAll('#hit .col')].map(e => e.getBoundingClientRect()); const d = g.firstElementChild.getBoundingClientRect(), x = d.x + d.width / 2; return g.classList.contains('on') ? cs.findIndex(r => x >= r.left && x < r.right) : -1; });
+  assert.equal(await ghostCol(), 0, 'player 1\'s disc waits on the left, under their name');
+  assert.equal(await page.locator('#hit .col.hl').count(), 0, 'a resting disc lights up no column (never a hint)');
+  assert.ok(await page.locator('#pl1').evaluate(e => e.classList.contains('wait')));
+  await page.locator(col(3)).tap();
+  await idle(page);
+  await page.waitForTimeout(150);
+  assert.equal(await ghostCol(), 6, 'then player 2\'s on the right');
+  assert.ok(await page.locator('#pl0').evaluate(e => e.classList.contains('wait')));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
