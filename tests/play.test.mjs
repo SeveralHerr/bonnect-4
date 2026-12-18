@@ -398,3 +398,56 @@ test('on a phone the disc in hand rests above its player\'s corner, and the wait
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+async function openWithScore(raw) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.addInitScript(([k, v, sc]) => { localStorage.setItem(k, v); localStorage.setItem('bonnect-4-score', sc); }, [KEY, JSON.stringify({ seen: SEEN }), raw]);
+  await page.goto(URL);
+  await page.waitForFunction(() => !!window.__bonnect);
+  return { ctx, page, errors };
+}
+
+test('security: a "__proto__" score key never becomes the score map\'s prototype', async () => {
+  // written before the page loads (a reload would save over it on the way out)
+  const { ctx, page, errors } = await openWithScore('{"__proto__":[5,7],"constructor":[1,1]}');
+  assert.match(await page.evaluate(() => window.__bonnect.scoreProto()), /^(null|object)$/);
+  await page.click('#playBtn');
+  assert.equal(await text(page, '#pl0 .sc b'), '0');
+  assert.equal(await text(page, '#pl1 .sc b'), '0');
+  assert.deepEqual(Object.keys(await page.evaluate(() => window.__bonnect.score)), []);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('security: names lose bidi-override and zero-width characters and are cut at 12 characters, never mid-emoji', async () => {
+  const name = 'Ab\u202Ecd\u200Bef\u2066ghijk\u{1F600}xyz'; // 11 visible letters, then an emoji as the 12th
+  const S = { v: 1, mode: 'duo', level: 'medium', first: 0, bot: 1, seed: 1, cols: [[], [], [], [], [], [], []], moves: [], turn: 0, winner: null, draw: false, line: [] };
+  const { ctx, page, errors } = await open({ saved: { S, G: { names: [name, 'Dad'], colors: [0, 1] }, prefs: { names: [name, ''] }, seen: SEEN } });
+  await page.click('#contBtn');
+  const shown = await text(page, '#pl0 .nm');
+  assert.equal(shown, 'Abcdefghijk\u{1F600}');
+  assert.doesNotMatch(shown, /[\u200b-\u200f\u202a-\u202e\u2066-\u2069]/);
+  assert.equal((await page.evaluate(() => window.__bonnect.prefs)).names[0], 'Abcdefghijk\u{1F600}');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('security: the score keeps at most 60 pairs and drops the one played longest ago', async () => {
+  const old = {};
+  for (let i = 0; i < 60; i++) old[JSON.stringify(['duo', 'Old' + i, 'Kid'])] = [1, 0];
+  const { ctx, page, errors } = await openWithScore(JSON.stringify(old));
+  assert.equal(Object.keys(await page.evaluate(() => window.__bonnect.score)).length, 60, 'all 60 loaded');
+  await page.evaluate(() => window.__bonnect.newGame({ mode: 'duo', first: 0, moves: [0, 1, 0, 1, 0, 1] }));
+  await drop(page, 0);
+  const sc = await page.evaluate(() => JSON.parse(localStorage.getItem('bonnect-4-score')));
+  const keys = Object.keys(sc);
+  assert.equal(keys.length, 60);
+  assert.ok(keys.includes(JSON.stringify(['duo', 'Player 1', 'Player 2'])), 'the newest pair is kept');
+  assert.ok(!keys.includes(JSON.stringify(['duo', 'Old0', 'Kid'])), 'the oldest pair is dropped');
+  assert.ok(keys.includes(JSON.stringify(['duo', 'Old59', 'Kid'])));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

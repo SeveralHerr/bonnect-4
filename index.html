@@ -9,6 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1d1838">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -345,7 +346,7 @@ const LEVEL_NAME={easy:'Easy',medium:'Medium',hard:'Hard'};
 // S: the engine's game state (saved). G: who is playing it (names and colours, saved with it).
 let S=null,G=null,busy=false,instant=false,game=0,kcol=3,hover=-1,aim=null;
 // mv and sv: music and sound effect volume, 0 to 100; the rest is what the title screen remembers.
-let prefs={mv:80,sv:80,mode:'duo',level:'medium',names:['',''],colors:[0,1]},seen={},score={};
+let prefs={mv:80,sv:80,mode:'duo',level:'medium',names:['',''],colors:[0,1]},seen={},score=Object.create(null);
 const pend=()=>S?B.pending(S):{type:'none'};
 const over=()=>!!S&&(S.winner!==null||S.draw);
 const live=()=>!!S&&!over();
@@ -370,7 +371,8 @@ const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const isInt=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
 const isNum=v=>typeof v==='number'&&Number.isFinite(v);
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
-const cleanName=s=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g,'').replace(/\s+/g,' ').trim().slice(0,12):'';
+// control, zero-width and bidi-override characters go; the cut is 12 characters (code points), so an emoji is never split
+const cleanName=s=>typeof s==='string'?Array.from(s.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g,'').replace(/\s+/g,' ').trim()).slice(0,12).join('').trim():'';
 const cleanColors=c=>Array.isArray(c)&&c.length===2&&c.every(x=>isInt(x,0,COLORS.length-1))&&c[0]!==c[1]?c.slice():null;
 function cleanPrefs(o){
   const q={mv:80,sv:80,mode:'duo',level:'medium',names:['',''],colors:[0,1]};if(!isObj(o))return q;
@@ -388,9 +390,12 @@ function cleanGame(o,st){
   if(st.mode==='bot')names[st.bot]=BOT;
   return {names,colors};
 }
+// The match score: a plain map with no prototype, at most 60 pairs of names, kept in the order they were
+// last played (the oldest first), so the cap drops the pair played longest ago.
+const SCAP=60;
 function cleanScore(o){
-  const q={};if(!isObj(o))return q;
-  for(const k of Object.keys(o).slice(0,60)){const v=o[k];if(k.length<=80&&Array.isArray(v)&&(v.length===2||v.length===3)&&v.every(x=>isInt(x,0,1e6)))q[k]=v.slice()}
+  const q=Object.create(null);if(!isObj(o))return q;
+  for(const k of Object.keys(o).filter(k=>k.length<=80&&k[0]==='[').slice(-SCAP)){const v=o[k];if(Array.isArray(v)&&(v.length===2||v.length===3)&&v.every(x=>isInt(x,0,1e6)))q[k]=v.slice()}
   return q;
 }
 function load(){
@@ -408,7 +413,10 @@ const pairKey=()=>G&&S?JSON.stringify([S.mode,G.names[0],G.names[1]]):'';
 const wins=p=>(score[pairKey()]||[0,0])[p];
 // which game of this match is on the board: every finished game (wins and draws) counts, this one included
 const gameNo=()=>{const v=score[pairKey()]||[0,0,0];return v[0]+v[1]+(v[2]||0)+(over()?0:1)};
-function addScore(i){const k=pairKey(),v=(score[k]||[0,0]).slice();while(v.length<3)v.push(0);v[i]++;score[k]=v;save()}
+function addScore(i){const k=pairKey(),v=(score[k]||[0,0]).slice();while(v.length<3)v.push(0);v[i]++;
+  delete score[k];score[k]=v; // to the end: the most recently played
+  const ks=Object.keys(score);for(const old of ks.slice(0,Math.max(0,ks.length-SCAP)))delete score[old];
+  save()}
 
 /* ---------- the board: as big as the stage allows, with a row above it for the disc you aim ---------- */
 const PAD=.25,TOPROW=.95,BELOW=.45; // frame, the aim row above, the feet below (in cells)
@@ -1080,7 +1088,8 @@ window.__bonnect={
   act:a=>doAct(a),
   get busy(){return busy},
   set instant(v){instant=!!v},get instant(){return instant},
-  get prefs(){return clone(prefs)},get seen(){return clone(seen)},get score(){return clone(score)}
+  get prefs(){return clone(prefs)},get seen(){return clone(seen)},get score(){return clone(score)},
+  scoreProto(){const p=Object.getPrototypeOf(score);return p===null?'null':p===Object.prototype?'object':'other'}
 };
 
 /* ---------- boot ---------- */

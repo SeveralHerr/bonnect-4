@@ -126,3 +126,26 @@ test('the Content Security Policy blocks injected inline handlers', async () => 
   assert.ok(blocked, 'the browser reported the blocked handler');
   await ctx.close();
 });
+
+test('security: the service worker caches only ok font files, never an error or an opaque copy', async () => {
+  const ctx = await browser.newContext();
+  await ctx.route(/fonts\.gstatic\.com/, r => {
+    const ok = r.request().url().endsWith('/good.woff2');
+    r.fulfill({ status: ok ? 200 : 404, headers: { 'access-control-allow-origin': '*', 'content-type': ok ? 'font/woff2' : 'text/html' }, body: ok ? 'font' : 'nope' });
+  });
+  const page = await ctx.newPage();
+  await page.goto(base);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  const cached = await page.evaluate(async () => {
+    // the page's CSP allows font loads from gstatic (not fetch), so load them as a font face would
+    for (const f of ['good', 'bad']) await new FontFace('T' + f, `url(https://fonts.gstatic.com/s/x/${f}.woff2)`).load().catch(() => {});
+    await new Promise(r => setTimeout(r, 300));
+    const out = {};
+    for (const f of ['good', 'bad']) out[f] = !!(await caches.match(`https://fonts.gstatic.com/s/x/${f}.woff2`));
+    return out;
+  });
+  assert.deepEqual(cached, { good: true, bad: false });
+  await ctx.close();
+});
