@@ -64,6 +64,8 @@ test('Play starts a pass-and-play board: two players, an empty 7x6 board, nothin
 test('real clicks: four up a column wins, the four glow, the score counts and Rematch swaps the starter', async () => {
   const { ctx, page, errors } = await open({ saved: { seen: SEEN, prefs: { names: ['Ana', 'Ben'], colors: [2, 4] } } });
   await page.click('#playBtn');
+  assert.equal(await text(page, '#gameN'), 'Game 1');
+  assert.equal(await text(page, '#modeT'), '2 Players');
   for (const c of [0, 1, 0, 1, 0, 1]) await drop(page, c);
   assert.equal(await discs(page), 6);
   assert.ok(await page.locator('#pl0').evaluate(e => e.classList.contains('on')));
@@ -89,6 +91,7 @@ test('real clicks: four up a column wins, the four glow, the score counts and Re
   assert.equal(await discs(page), 0, 'the discs fell out of the board');
   assert.ok(await page.locator('#pl1').evaluate(e => e.classList.contains('on')));
   assert.equal(await text(page, '#pl0 .sc b'), '1', 'the score is kept across games');
+  assert.equal(await text(page, '#gameN'), 'Game 2', 'the header box counts the games of the match');
   assert.equal(await page.locator('#askOv').isHidden(), true, 'no "are you sure" after a finished game');
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -107,6 +110,9 @@ test('the 42nd disc fills the board: a draw, no winner, nobody scores', async ()
   assert.equal(await text(page, '#pl0 .sc b'), '0');
   assert.equal(await text(page, '#pl1 .sc b'), '0');
   assert.match(await text(page, '#newBtn'), /Rematch/);
+  await page.click('#newBtn');
+  await idle(page);
+  assert.equal(await text(page, '#gameN'), 'Game 2', 'a draw still counts as a game of the match');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -356,6 +362,20 @@ test('How to play names the classic game and labels the house rules', async () =
   assert.equal(await page.locator('#gal figure').count(), 3, 'across, up and slanted');
   await page.click('#helpDone');
   assert.ok(await page.locator('#helpOv').isHidden());
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('the colour discs on the title wiggle until the first tap, and carry a cycle badge', async () => {
+  const { ctx, page, errors } = await open();
+  assert.equal(await page.locator('#sw0 .cyc, #sw1 .cyc').count(), 2);
+  assert.ok(await page.locator('#sw0').evaluate(e => e.classList.contains('wig')));
+  await page.click('#sw0');
+  assert.ok(!(await page.locator('#sw1').evaluate(e => e.classList.contains('wig'))), 'one tap shows the trick for both');
+  await page.reload();
+  await page.waitForFunction(() => !!window.__bonnect);
+  assert.ok(!(await page.locator('#sw0').evaluate(e => e.classList.contains('wig'))), 'remembered');
+  assert.ok(await page.locator('#stage').evaluate(e => getComputedStyle(e).opacity === '0'), 'no empty board peeks out under the first title');
   assert.deepEqual(errors, []);
   await ctx.close();
 });

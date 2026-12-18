@@ -25,6 +25,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d1838;color:#fff;fon
 #crt{position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:55}
 #app{position:relative;z-index:1;height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* ---------- the two header boxes (siblings): the name of the game, and which game of the match this is ---------- */
+#top{display:flex;gap:6px;padding:10px 8px 0;max-width:780px;width:100%;margin:0 auto}
+.hbox{flex:1;background:var(--panel);border-radius:9px;padding:4px 6px 6px;box-shadow:0 4px 0 var(--edge);text-align:center;position:relative;overflow:hidden}
+.hbox small{display:block;font-size:16px;color:#c4bde6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbox b{display:block;font-size:29px;line-height:1;font-weight:400;text-shadow:0 2px 0 rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#logoB b{display:flex;justify-content:center;overflow:visible}
+#logoB b span{display:inline-block;animation:wave 2.4s ease-in-out infinite;text-shadow:0 2px 0 #5b2a9a,0 3px 0 rgba(0,0,0,.4)}
+#logoB b span.gold{color:var(--gold)}
+#gameB{background:var(--blue)}#gameB small{color:#d4ecff}
 /* ---------- the two players: names and match score straight on the background (no seat panels) ---------- */
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 14px 0;max-width:780px;width:100%;margin:0 auto;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 6px rgba(0,0,0,.45)}
 .pl{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-items:center;min-width:0;flex:1}
@@ -44,8 +53,8 @@ header{display:flex;justify-content:space-between;align-items:flex-start;gap:10p
 .bump{animation:bump .3s cubic-bezier(.3,1.8,.5,1)}
 @keyframes bump{0%{transform:scale(1.45) rotate(-6deg)}100%{transform:none}}
 /* before the first game the players and buttons wait out of sight behind the title */
-header,footer,#msg{transition:opacity .35s}
-#app.fresh header,#app.fresh footer,#app.fresh #msg{opacity:0}
+#top,header,footer,#msg,#stage{transition:opacity .35s}
+#app.fresh #top,#app.fresh header,#app.fresh footer,#app.fresh #msg,#app.fresh #stage{opacity:0}
 footer{display:flex;gap:6px;padding:6px 8px 12px;max-width:780px;width:100%;margin:0 auto}
 footer button{min-width:max-content} /* a label never squeezes past its edges, whatever font the system falls back to */
 button{font:inherit;font-size:23px;font-weight:400;color:#fff;border:0;border-radius:9px;min-height:46px;flex:1;background:var(--c,var(--red));box-shadow:0 5px 0 rgba(0,0,0,.5);cursor:pointer;text-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .07s,box-shadow .07s,filter .15s,opacity .15s;padding:0 6px}
@@ -130,6 +139,12 @@ h1 span.gold{color:var(--gold)}
 .pick .sw{flex:none;width:52px;min-height:48px;height:48px;margin:0;padding:0;--c:#4b4f75;display:grid;place-items:center}
 .pick .sw .disc{--c:44px}
 .pick .sw.spin .disc{animation:spin .35s cubic-bezier(.3,1.6,.5,1)}
+/* a little gold cycle badge says "tap me for another colour"; the discs wiggle until the first tap */
+.pick .sw{position:relative}
+.pick .sw .cyc{position:absolute;right:1px;bottom:1px;width:19px;height:19px;border-radius:50%;background:var(--gold);box-shadow:0 2px 0 rgba(0,0,0,.5);display:grid;place-items:center}
+.pick .sw .cyc svg{width:14px;height:14px}
+.pick .sw.wig .disc{animation:wig 1.6s ease-in-out .5s infinite}
+@keyframes wig{0%,40%,100%{transform:none}8%{transform:rotate(-16deg) scale(1.08)}16%{transform:rotate(14deg) scale(1.08)}24%{transform:rotate(-8deg)}32%{transform:rotate(4deg)}}
 @keyframes spin{0%{transform:scale(.4) rotate(-90deg)}100%{transform:none}}
 .pick input{flex:1;height:48px;border:0;border-radius:9px;background:rgba(0,0,0,.3);box-shadow:inset 0 3px 0 rgba(0,0,0,.35);color:#fff;font:inherit;font-size:25px;padding:2px 12px 0;-webkit-user-select:text;user-select:text;outline:none}
 .pick input:focus{box-shadow:inset 0 3px 0 rgba(0,0,0,.35),0 0 0 3px var(--gold)}
@@ -168,7 +183,9 @@ input[type=range]:focus-visible{outline:3px solid #fff;outline-offset:2px;border
 .gal figcaption{color:#7cf0a5}
 /* Phone held sideways (siblings): the players and buttons move into columns beside the board. */
 @media (min-aspect-ratio:5/3) and (max-height:540px){
-  #app{display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);column-gap:4px;--side:clamp(100px,14vw,140px)}
+  #app{display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);grid-template-rows:auto minmax(0,1fr);grid-template-areas:'top table foot' 'head table foot';column-gap:4px;--side:clamp(100px,14vw,140px)}
+  #top{grid-area:top;flex-direction:column;gap:8px;padding:10px 0 0 10px}#app>header{grid-area:head}#table{grid-area:table}#app>footer{grid-area:foot}
+  .hbox small{font-size:14px;white-space:normal;line-height:1;margin-bottom:2px}.hbox b{font-size:22px}
   header{flex-direction:column;justify-content:center;gap:22px;padding:8px 0 12px 10px}
   .pl,.pl.p1{flex:none;grid-template-columns:auto minmax(0,1fr);text-align:left}
   .pl.p1 .mk{grid-column:1}.pl.p1 .nm,.pl.p1 .sc{grid-column:2}
@@ -194,16 +211,22 @@ input[type=range]:focus-visible{outline:3px solid #fff;outline-offset:2px;border
   #title .vs{display:none}
   #title .hint.rules{display:none}
 }
+header.wide{justify-content:space-between}header.wide .pl{flex:0 0 190px}
+header.wide .pl .mk{--c:44px}header.wide .pl .nm{font-size:31px}header.wide .pl .sc{font-size:20px}header.wide .pl .sc b{font-size:28px}
 @media (max-width:420px){footer kbd{display:none}.pl .nm{font-size:24px}}
 @media (max-width:360px){.ov{padding:10px}.panel{padding-left:12px;padding-right:12px}.pick .bot .seg3 button{padding:0 2px}}
 @media (max-aspect-ratio:3/4) and (min-height:640px){header{padding-top:18px}.pl .mk{--c:44px}.pl .nm{font-size:31px}.pl .sc{font-size:20px}.pl .sc b{font-size:28px}}
-@media (max-height:620px) and (max-aspect-ratio:1/1){h1{font-size:52px}.sub{font-size:21px;margin-bottom:6px}.panel{padding:14px 14px 14px}.panel button{min-height:46px;font-size:24px;margin-top:8px}#title .hint.rules{display:none}.pick{margin-top:6px}}
-@media (prefers-reduced-motion:reduce){h1 span,#banner span,.pl.on .mk,.pl.won .mk,.ring,.disc.win,#ghost.on .disc,#newBtn.again{animation:none}}
+@media (max-height:620px) and (max-aspect-ratio:1/1){#top{padding-top:6px}.hbox{padding:2px 6px 3px;display:flex;align-items:center;justify-content:center;gap:6px}.hbox b{font-size:22px}.hbox small{display:none}h1{font-size:52px}.sub{font-size:21px;margin-bottom:6px}.panel{padding:14px 14px 14px}.panel button{min-height:46px;font-size:24px;margin-top:8px}#title .hint.rules{display:none}.pick{margin-top:6px}}
+@media (prefers-reduced-motion:reduce){#logoB b span,.pick .sw.wig .disc,h1 span,#banner span,.pl.on .mk,.pl.won .mk,.ring,.disc.win,#ghost.on .disc,#newBtn.again{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="bg"></canvas>
 <div id="app" class="fresh">
+  <div id="top">
+    <div class="hbox" id="logoB"><small>Four in a row</small><b id="miniLogo" aria-label="Bonnect 4"></b></div>
+    <div class="hbox" id="gameB"><small id="modeT">2 Players</small><b id="gameN">Game 1</b></div>
+  </div>
   <header>
     <div class="pl p0" id="pl0"><div class="mk disc"></div><div class="nm"></div><div class="sc"><b>0</b> wins</div></div>
     <div class="pl p1" id="pl1"><div class="mk disc"></div><div class="nm"></div><div class="sc"><b>0</b> wins</div></div>
@@ -245,9 +268,9 @@ input[type=range]:focus-visible{outline:3px solid #fff;outline-offset:2px;border
       <button data-mode="bot">vs Bonnie</button>
     </div>
     <div class="players">
-      <div class="pick" id="pick0"><button class="sw" id="sw0" aria-label="Player 1 colour"><span class="disc"></span></button><input id="name0" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Player 1" aria-label="Player 1 name"></div>
+      <div class="pick" id="pick0"><button class="sw" id="sw0" aria-label="Player 1 colour"><span class="disc"></span><span class="cyc" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6" fill="none" stroke="#202638" stroke-width="2.4" stroke-linecap="round"/><path d="M13.6 1.6v4.2H9.4z" fill="#202638"/></svg></span></button><input id="name0" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Player 1" aria-label="Player 1 name"></div>
       <p class="vs">VS</p>
-      <div class="pick" id="pick1"><button class="sw" id="sw1" aria-label="Player 2 colour"><span class="disc"></span></button><input id="name1" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Player 2" aria-label="Player 2 name">
+      <div class="pick" id="pick1"><button class="sw" id="sw1" aria-label="Player 2 colour"><span class="disc"></span><span class="cyc" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6" fill="none" stroke="#202638" stroke-width="2.4" stroke-linecap="round"/><path d="M13.6 1.6v4.2H9.4z" fill="#202638"/></svg></span></button><input id="name1" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Player 2" aria-label="Player 2 name">
         <div class="bot" id="botPick" hidden><span>Bonnie</span><div class="seg seg3" id="levelSeg"><button data-level="easy">Easy</button><button data-level="medium">Medium</button><button data-level="hard">Hard</button></div></div></div>
     </div>
     <div class="row">
@@ -329,7 +352,7 @@ const colOf=p=>COLORS[G?G.colors[p]:p];
 
 /* ---------- title letters (siblings) ---------- */
 const wave=(el,txt,gold='')=>{el.textContent='';[...txt].forEach((ch,i)=>{const s=document.createElement('span');if(gold.includes(ch))s.className='gold';s.style.animationDelay=i*.12+'s';s.textContent=ch===' '?'\u00a0':ch;el.appendChild(s)})};
-wave($('logo'),'BONNECT 4','B4');
+wave($('logo'),'BONNECT 4','B4');wave($('miniLogo'),'BONNECT 4','B4');
 
 /* ---------- discs ---------- */
 function paint(el,ci){const k=COLORS[ci]||COLORS[0];el.style.setProperty('--dc',k.c);el.style.setProperty('--dl',k.l);el.style.setProperty('--dd',k.d)}
@@ -364,7 +387,7 @@ function cleanGame(o,st){
 }
 function cleanScore(o){
   const q={};if(!isObj(o))return q;
-  for(const k of Object.keys(o).slice(0,60)){const v=o[k];if(k.length<=80&&Array.isArray(v)&&v.length===2&&v.every(x=>isInt(x,0,1e6)))q[k]=v.slice()}
+  for(const k of Object.keys(o).slice(0,60)){const v=o[k];if(k.length<=80&&Array.isArray(v)&&(v.length===2||v.length===3)&&v.every(x=>isInt(x,0,1e6)))q[k]=v.slice()}
   return q;
 }
 function load(){
@@ -373,13 +396,16 @@ function load(){
   score=cleanScore(sc);
   if(!isObj(d))return;
   prefs=cleanPrefs(d.prefs);
-  if(isObj(d.seen))seen=Object.fromEntries(Object.keys(d.seen).filter(k=>has(TIPS,k)).map(k=>[k,1]));
+  if(isObj(d.seen))seen=Object.fromEntries(Object.keys(d.seen).filter(k=>has(TIPS,k)||k==='color').map(k=>[k,1]));
   try{S=B.validState(d.S)?clone(d.S):null}catch(e){S=null}
   G=S?cleanGame(d.G,S):null;if(!G)S=null;
 }
 // the match score: wins per player, kept per pair of names (and per mode)
 const pairKey=()=>G&&S?JSON.stringify([S.mode,G.names[0],G.names[1]]):'';
 const wins=p=>(score[pairKey()]||[0,0])[p];
+// which game of this match is on the board: every finished game (wins and draws) counts, this one included
+const gameNo=()=>{const v=score[pairKey()]||[0,0,0];return v[0]+v[1]+(v[2]||0)+(over()?0:1)};
+function addScore(i){const k=pairKey(),v=(score[k]||[0,0]).slice();while(v.length<3)v.push(0);v[i]++;score[k]=v;save()}
 
 /* ---------- the board: as big as the stage allows, with a row above it for the disc you aim ---------- */
 const PAD=.25,TOPROW=.95,BELOW=.45; // frame, the aim row above, the feet below (in cells)
@@ -414,7 +440,15 @@ function layout(){
   for(const e of $('rings').children){e.style.left=(cellX(+e.dataset.c)-geo.c*.03)+'px';e.style.top=(cellY(+e.dataset.r)-geo.c*.03)+'px'}
   // a tall phone: the players come down to sit just above the board, so the game is one block near the thumbs
   const side=matchMedia('(min-aspect-ratio:5/3) and (max-height:540px)').matches,free=y-top;
-  document.querySelector('header').style.transform=!side&&free>c*.6?`translateY(${Math.round(free-c*.35)}px)`:'';
+  const hd=document.querySelector('header');
+  // a wide screen: the players flank the board's top corners, in the eye line of the disc you aim;
+  // otherwise they sit over the board's own left and right edges
+  const SW=200,wide=!side&&(W-bw)/2>=SW+10;
+  hd.classList.toggle('wide',wide);hd.style.transform='';
+  hd.style.maxWidth=side?'':(wide?bw+2*SW+28:Math.max(300,Math.round(bw+c*.3)))+'px';
+  $('top').style.maxWidth=side?'':Math.max(300,Math.round(bw+c*.3))+'px';
+  if(wide)hd.style.transform=`translateY(${Math.round(st.getBoundingClientRect().top+y+c*.25-hd.getBoundingClientRect().top)}px)`;
+  else if(!side&&free>c*.6)hd.style.transform=`translateY(${Math.round(free-c*.35)}px)`;
   ghostAt();
 }
 function place(e,col,row){e.style.left=cellX(col)+'px';e.style.top=cellY(row)+'px'}
@@ -459,6 +493,8 @@ function hud(){
     el.classList.toggle('won',!!S&&S.winner===p);
     el.classList.toggle('lost',!!S&&S.winner===1-p);
   }
+  if(S){$('modeT').textContent=S.mode==='bot'?`vs ${BOT} \u00b7 ${LEVEL_NAME[S.level]}`:'2 Players';
+    const gn=$('gameN'),t=`Game ${gameNo()}`;if(gn.textContent!==t){gn.textContent=t;if(!instant)bump(gn)}}
   $('undoBtn').disabled=!S||busy||!B.canUndo(S)||isBot(S.turn);
   const nb=$('newBtn');nb.classList.toggle('again',over());nb.firstChild.textContent=over()?'Rematch':'New game';
   ghostAt();
@@ -560,7 +596,7 @@ const EV={
   },
   win(e){
     showLine(e.line);
-    const k=pairKey();score[k]=(score[k]||[0,0]).slice();score[k][e.player]++;save();
+    addScore(e.player);
     hud();turnMsg();
     if(instant)return;
     const col=colOf(e.player),br=$('board').getBoundingClientRect();
@@ -571,7 +607,7 @@ const EV={
     for(let k=0;k<6;k++)setTimeout(()=>burst(br.x+Math.random()*br.width,br.y-10,36,pal),k*170);
     tip('win');
   },
-  draw(){hud();turnMsg();if(instant)return;banner('DRAW!','#ffd36b');sfx.draw();
+  draw(){addScore(2);hud();turnMsg();if(instant)return;banner('DRAW!','#ffd36b');sfx.draw();
     const br=$('board').getBoundingClientRect();burst(br.x+br.width/2,br.y,40,G.colors.map(i=>COLORS[i].c).concat('#fff'))},
   async undo(e){const d=discAt(e.col,e.row);sfx.undo();if(d)await liftAnim(d)}
 };
@@ -720,6 +756,7 @@ function showTitle(){
   $('name0').placeholder='Player 1';
   for(const p of[0,1]){const i=$('name'+p);if(document.activeElement!==i)i.value=prefs.names[p];
     paint($('sw'+p).firstChild,prefs.colors[p]);$('sw'+p).setAttribute('aria-label',`${p?(bot?BOT:'Player 2'):'Player 1'} colour: ${COLORS[prefs.colors[p]].name}. Tap for the next colour.`)}
+  for(const p of[0,1])$('sw'+p).classList.toggle('wig',!seen.color);
   $('title').hidden=false;$('app').classList.toggle('fresh',!S);
   hud();
 }
@@ -728,7 +765,7 @@ for(const bt of $('modeSeg').children)bt.onclick=()=>pickMode(bt.dataset.mode);
 for(const bt of $('levelSeg').children)bt.onclick=()=>{initAudio();sfx.ui();prefs.level=bt.dataset.level;save();showTitle()};
 // a tap on a player's disc moves it to the next colour the other player is not using
 function nextColor(p){
-  initAudio();sfx.chip();
+  initAudio();sfx.chip();seen.color=1;
   let c=prefs.colors[p];do c=(c+1)%COLORS.length;while(c===prefs.colors[1-p]);
   prefs.colors[p]=c;save();showTitle();const sw=$('sw'+p);sw.classList.remove('spin');void sw.offsetWidth;sw.classList.add('spin');
 }
@@ -780,7 +817,7 @@ $('helpDone').onclick=()=>{sfx.ui();$('helpOv').hidden=true;afterOv()};
 const volText=v=>v?String(v):'Off';
 function showOpts(){
   for(const[k,id]of[['mv','mus'],['sv','sfx']]){const r=$(id+'Vol');r.value=prefs[k];r.style.setProperty('--p',prefs[k]+'%');$(id+'Val').textContent=volText(prefs[k])}
-  const k=pairKey(),sc=score[k];$('resetScore').disabled=!sc||!(sc[0]+sc[1]);
+  const k=pairKey(),sc=score[k];$('resetScore').disabled=!sc||!(sc[0]+sc[1]+(sc[2]||0));
 }
 $('optBtn').onclick=e=>{e.stopPropagation();initAudio();sfx.ui();showOpts();fsLabel();$('optOv').hidden=false;$('optDone').focus();hud()};
 $('optDone').onclick=()=>{$('optOv').hidden=true;sfx.ui();afterOv()};

@@ -55,8 +55,15 @@ async function check(page, w, h, label) {
   assert.equal(discs.length, MOVES.length);
   for (const d of discs) assert.ok(inside(d, board), `${label}: a disc is off the board`);
   for (let i = 0; i < discs.length; i++) for (let j = i + 1; j < discs.length; j++) assert.ok(apart(discs[i], discs[j]), `${label}: discs ${i} and ${j} overlap`);
-  const header = await rect(page, 'header'), footer = await rect(page, 'footer'), msg = await rect(page, '#msg');
-  for (const [n, o] of [['players', header], ['buttons', footer], ['message', msg]]) for (const f of [board, hit, ...feet]) assert.ok(apart(f, o), `${label}: the board runs under the ${n}`);
+  const footer = await rect(page, 'footer'), msg = await rect(page, '#msg'), top = await rect(page, '#top');
+  const pl0 = await rect(page, '#pl0'), pl1 = await rect(page, '#pl1');
+  for (const [n, o] of [['player 1', pl0], ['player 2', pl1], ['header boxes', top], ['buttons', footer], ['message', msg]]) for (const f of [board, hit, ...feet]) assert.ok(apart(f, o), `${label}: the board runs under the ${n}`);
+  for (const p of [pl0, pl1]) assert.ok(apart(p, top), `${label}: a player runs under the header boxes`);
+  for (const id of ['#logoB', '#gameB']) {
+    const r = await rect(page, id);
+    assert.ok(r.x >= 0 && r.y >= 0 && r.r <= w + 0.5 && r.b <= h + 0.5, `${label}: ${id} is on screen`);
+    assert.ok(await page.locator(`${id} small`).evaluate(e => !e.offsetParent || e.scrollWidth <= e.clientWidth + 1), `${label}: ${id} label fits`);
+  }
   assert.ok(msg.x >= 0 && msg.r <= w + 0.5 && msg.b <= h + 0.5, `${label}: the message is on screen`);
   assert.ok(await page.locator('#say').evaluate(e => e.scrollWidth <= e.clientWidth + 1), `${label}: the message fits its line`);
   for (const id of ['#undoBtn', '#newBtn', '#optBtn']) {
