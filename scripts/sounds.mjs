@@ -1,8 +1,8 @@
 // Re-encodes the sound effects from Kenney's CC0 packs and writes them into the SND block of index.html:
 // silence trimmed off both ends, a 4 ms fade-out, mono 64 kbps MP3, no tags. The game sounds come from
-// many packs, so they are also peak-normalised to -1 dBFS (SVOL then sets each level); the Casino Audio
-// card sounds already match each other and are left at their own level.
-// A name ending in _1, _2... is one take of a sound the game picks at random (smp('flip')).
+// several packs, so all but the Casino Audio chips are peak-normalised to -1 dBFS (SVOL then sets each
+// level); the Casino chips already match each other and keep their own level.
+// A name ending in _1, _2... is one take of a sound the game picks at random (smp('land')).
 // CC0 only: the repo is public, so purchased audio never goes in here.
 //   KENNEY=D:/sound-mcp/sounds/kenney FFMPEG=path/to/ffmpeg node scripts/sounds.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -12,18 +12,17 @@ import { join } from 'node:path';
 const ROOT = process.env.KENNEY ?? 'D:/sound-mcp/sounds/kenney';
 const FFMPEG = process.env.FFMPEG ?? 'ffmpeg';
 const CASINO = 'Audio/Casino Audio/Audio', UI = 'Audio/Interface Sounds/Audio', DIGI = 'Audio/Digital Audio/Audio';
-const RETRO2 = 'Audio/Retro Sounds 2/Audio';
-const JINGLE = 'Audio/Music Jingles/Audio (Retro)', DESERT = '2D assets/Desert Shooter Pack/Sounds';
+const JINGLE = 'Audio/Music Jingles/Audio (Retro)', PLAT = '2D assets/New Platformer Pack/Sounds';
 // name -> [pack folder, file]: what each sound is for is in the comment index.html keeps above SND.
 export const SOURCES = {
-  flip_1: [CASINO, 'card-slide-1.ogg'], flip_2: [CASINO, 'card-slide-2.ogg'], flip_3: [CASINO, 'card-slide-3.ogg'],
-  hide_1: [CASINO, 'card-place-1.ogg'], hide_2: [CASINO, 'card-place-2.ogg'],
-  take: [CASINO, 'card-shove-4.ogg'], deal: [CASINO, 'card-fan-1.ogg'], shuffle: [CASINO, 'card-shuffle.ogg'],
+  land_1: [CASINO, 'chip-lay-1.ogg'], land_2: [CASINO, 'chip-lay-2.ogg'], land_3: [CASINO, 'chip-lay-3.ogg'],
+  stack_1: [CASINO, 'chips-collide-1.ogg'], stack_2: [CASINO, 'chips-collide-2.ogg'], stack_3: [CASINO, 'chips-collide-3.ogg'],
+  tick: [CASINO, 'chips-stack-2.ogg'],
+  release_1: [CASINO, 'chips-handle-1.ogg'], release_2: [CASINO, 'chips-handle-3.ogg'],
   chip: [CASINO, 'chips-stack-1.ogg'],
-  match: [RETRO2, 'coin5.ogg'], streak: [DIGI, 'threeTone2.ogg'], miss: [UI, 'bong_001.ogg'],
-  win: [JINGLE, 'jingles-retro_04.ogg'], best: [JINGLE, 'jingles-retro_16.ogg'],
-  ui: [UI, 'select_002.ogg'], tip: [UI, 'question_002.ogg'], tick: [DESERT, 'coin-a.ogg'],
-  start: [DIGI, 'powerUp5.ogg'], no: [DESERT, 'error-a.ogg'],
+  bonk: [PLAT, 'sfx_bump.ogg'], undo: [UI, 'maximize_004.ogg'],
+  win: [JINGLE, 'jingles-retro_16.ogg'], draw: [JINGLE, 'jingles-retro_05.ogg'],
+  ui: [UI, 'select_002.ogg'], tip: [UI, 'question_002.ogg'], start: [DIGI, 'powerUp5.ogg'],
 };
 const TRIM = 'silenceremove=start_periods=1:start_threshold=-48dB,areverse,silenceremove=start_periods=1:start_threshold=-60dB,afade=t=in:d=0.004,areverse';
 
@@ -42,7 +41,7 @@ const encode = (dir, file) => {
 
 const lines = Object.entries(SOURCES).map(([k, [dir, f]]) => `  ${k}:'${encode(dir, f).toString('base64')}',`);
 const html = readFileSync('index.html', 'utf8');
-const re = /const SND=\{\r?\n[\s\S]*?\r?\n\};/;
+const re = /const SND=\{\r?\n[\s\S]*?\};/;
 if (!re.test(html)) throw new Error('index.html has no SND block');
 const eol = html.includes('\r\n') ? '\r\n' : '\n'; // keep the checkout's line endings
 writeFileSync('index.html', html.replace(re, () => `const SND={${eol}${lines.join(eol)}${eol}};`));
