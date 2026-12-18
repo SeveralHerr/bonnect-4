@@ -1,7 +1,7 @@
 {
-  "name": "Bairs",
-  "short_name": "Bairs",
-  "description": "Concentration, the classic memory pairs card game: turn up two cards, find every pair. Pixel-art look and a synth soundtrack.",
+  "name": "Bonnect 4",
+  "short_name": "Bonnect 4",
+  "description": "Bonnect 4, the classic four-in-a-row drop game: take turns dropping discs, line up four to win. Pass-and-play or vs Bonnie the bot. Pixel-art look and a synth soundtrack.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

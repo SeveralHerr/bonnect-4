@@ -1,8 +1,8 @@
 {
-  "name": "bairs",
+  "name": "bonnect-4",
   "version": "1.0.0",
   "private": true,
-  "description": "Concentration, the classic memory pairs card game, solo, with a pixel/CRT look and a synth soundtrack, in one HTML file.",
+  "description": "Bonnect 4, the classic drop-the-disc four-in-a-row game (plays like Connect 4), pass-and-play or vs a bot, with a pixel/CRT look and a synth soundtrack, in one HTML file.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",

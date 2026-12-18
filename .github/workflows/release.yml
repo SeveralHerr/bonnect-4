@@ -68,7 +68,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.build.outputs.tag }}
         run: |
-          cp dist/index.html "bairs-${TAG}.html"
-          (cd dist && zip -r "../bairs-${TAG}.zip" .)
-          gh release create "$TAG" "bairs-${TAG}.html" "bairs-${TAG}.zip" \
-            --target "$GITHUB_SHA" --title "Bairs $TAG" --generate-notes
+          cp dist/index.html "bonnect-4-${TAG}.html"
+          (cd dist && zip -r "../bonnect-4-${TAG}.zip" .)
+          gh release create "$TAG" "bonnect-4-${TAG}.html" "bonnect-4-${TAG}.zip" \
+            --target "$GITHUB_SHA" --title "Bonnect 4 $TAG" --generate-notes

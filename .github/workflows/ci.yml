@@ -26,7 +26,7 @@ jobs:
       - run: npm run build
       - uses: actions/upload-artifact@v7
         with:
-          name: bairs
+          name: bonnect-4
           path: dist/
       - run: npm run screens
       - uses: actions/upload-artifact@v7
